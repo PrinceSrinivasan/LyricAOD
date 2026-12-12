@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">LyricAOD</string>
+    <string name="app_subtitle">Your music, your lyrics.</string>
+    <string name="notification_listener_label">LyricAOD Media Listener</string>
+    <string name="aod_activity_label">LyricAOD Display</string>
+    <string name="qs_tile_label">LyricAOD</string>
+</resources>
