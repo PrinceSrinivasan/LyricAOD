@@ -106,6 +106,9 @@
 - [x] **Verification**: `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug` passed (`37/37` unit tests across 13 suites with `0` failures/errors/skipped; `:app:lintDebug` exited `0` with `0` errors and `18` warnings); built [app-debug.apk](file:///d:/PROJECTS/LyricAOD/app/build/outputs/apk/debug/app-debug.apk) (`78,876,332` bytes).
 - [x] **GitHub Repository**: Initialized local Git repository on `main` and published to `https://github.com/PrinceSrinivasan/LyricAOD`.
 
+### Phase 12 — ExtraBold (Weight 800) Font Upgrade (Completed)
+- [x] **Weight 800 Typography**: Upgraded variable fonts (`Inter`, `Montserrat`, `Fraunces` with `opsz=72`) to `FontVariation.weight(800)`, replaced static TTFs with native `800` ExtraBold builds where supported (`Bodoni Moda`, `Bricolage Grotesque`, `Syne`, `Playfair`, `Raleway`), and set all 20 `LyricFont` styles in [LyricFonts.kt](file:///d:/PROJECTS/LyricAOD/app/src/main/java/com/lyricaod/presentation/theme/LyricFonts.kt) to `FontWeight.ExtraBold` (`800`).
+
 ## Documented Android Platform Limitations
 1. **Android 15 Background Activity Launch (BAL) & Vivo Funtouch OS 15**: Verified on `vivo I2223` (`dumpsys activity starter` showed `mDoResume=false`, `SYSTEM_ALERT_WINDOW: default`). Without OEM **Autostart** + **Background Pop-up / Display on Lock Screen** + **Unrestricted Battery** enabled in App Info (via Dashboard's **Open App Info & Lock-Screen Permissions** button), Android 15 / Funtouch OS 15 suppresses bringing background-started activities over the lock screen/launcher and falls back to the interactive `AodFallbackNotifier` notification.
 2. **Screen physically off**: Third-party Android apps cannot render onto a powered-off display panel; automatic screen-off presentation attempts to wake `AodActivity` (`setTurnScreenOn(true)`) onto a pure black OLED canvas only when OS/OEM background-launch rules permit.

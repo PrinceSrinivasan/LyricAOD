@@ -1,6 +1,8 @@
 package com.lyricaod.presentation.aod
 
+import androidx.compose.ui.text.font.FontWeight
 import androidx.test.core.app.ApplicationProvider
+import com.lyricaod.presentation.theme.LyricFonts
 import com.lyricaod.domain.model.AodBackgroundMode
 import com.lyricaod.domain.model.AodPresentationMode
 import com.lyricaod.domain.model.AppSettings
@@ -169,6 +171,11 @@ class AodViewModelTest {
         assertTrue(LyricFont.SYNE in LyricFont.entries)
         assertTrue(LyricFont.ANTON in LyricFont.entries)
         assertTrue(LyricFont.FRAUNCES in LyricFont.entries)
+        LyricFont.entries.forEach { font ->
+            val resolved = LyricFonts.resolve(font)
+            assertEquals(FontWeight.ExtraBold, resolved.activeWeight)
+            assertEquals(FontWeight.ExtraBold, resolved.adjacentWeight)
+        }
     }
 
     @Test

@@ -25,53 +25,62 @@ object LyricFonts {
 
     fun resolve(font: LyricFont): ResolvedLyricTypography {
         return when (font) {
-            LyricFont.INTER_MEDIUM -> variableBoldFont(R.font.lyric_inter)
-            LyricFont.MONTSERRAT -> variableBoldFont(R.font.lyric_montserrat)
+            LyricFont.INTER_MEDIUM -> variableExtraBoldFont(R.font.lyric_inter)
+            LyricFont.MONTSERRAT -> variableExtraBoldFont(R.font.lyric_montserrat)
+            LyricFont.FRAUNCES -> variableExtraBoldFont(
+                resId = R.font.lyric_fraunces,
+                FontVariation.Setting("opsz", 72f)
+            )
 
-            LyricFont.ARCHIVO_BLACK -> nativeBoldFont(R.font.lyric_archivo_black)
-            LyricFont.CAPRASIMO -> nativeBoldFont(R.font.lyric_caprasimo)
-            LyricFont.BODONI_MODA -> nativeBoldFont(R.font.lyric_bodoni_moda)
-            LyricFont.CORMORANT_GARAMOND -> nativeBoldFont(R.font.lyric_cormorant_garamond)
-            LyricFont.PIRATA_ONE -> nativeBoldFont(R.font.lyric_pirata_one)
-            LyricFont.SPACE_GROTESK -> nativeBoldFont(R.font.lyric_space_grotesk)
-            LyricFont.BRICOLAGE_GROTESQUE -> nativeBoldFont(R.font.lyric_bricolage_grotesque)
-            LyricFont.SYNE -> nativeBoldFont(R.font.lyric_syne)
-            LyricFont.ANTON -> nativeBoldFont(R.font.lyric_anton)
-            LyricFont.FRAUNCES -> nativeBoldFont(R.font.lyric_fraunces)
-            LyricFont.PLAYFAIR -> nativeBoldFont(R.font.lyric_playfair)
-            LyricFont.RALEWAY -> nativeBoldFont(R.font.lyric_raleway)
-            LyricFont.LORA -> nativeBoldFont(R.font.lyric_lora)
-            LyricFont.SPECIAL_GOTHIC_EXPANDED_ONE -> nativeBoldFont(R.font.lyric_special_gothic_expanded_one)
-            LyricFont.BBH_BARTLE -> nativeBoldFont(R.font.lyric_bbh_bartle)
+            LyricFont.ARCHIVO_BLACK -> nativeExtraBoldFont(R.font.lyric_archivo_black)
+            LyricFont.CAPRASIMO -> nativeExtraBoldFont(R.font.lyric_caprasimo)
+            LyricFont.BODONI_MODA -> nativeExtraBoldFont(R.font.lyric_bodoni_moda)
+            LyricFont.CORMORANT_GARAMOND -> nativeExtraBoldFont(R.font.lyric_cormorant_garamond)
+            LyricFont.PIRATA_ONE -> nativeExtraBoldFont(R.font.lyric_pirata_one)
+            LyricFont.SPACE_GROTESK -> nativeExtraBoldFont(R.font.lyric_space_grotesk)
+            LyricFont.BRICOLAGE_GROTESQUE -> nativeExtraBoldFont(R.font.lyric_bricolage_grotesque)
+            LyricFont.SYNE -> nativeExtraBoldFont(R.font.lyric_syne)
+            LyricFont.ANTON -> nativeExtraBoldFont(R.font.lyric_anton)
+            LyricFont.PLAYFAIR -> nativeExtraBoldFont(R.font.lyric_playfair)
+            LyricFont.RALEWAY -> nativeExtraBoldFont(R.font.lyric_raleway)
+            LyricFont.LORA -> nativeExtraBoldFont(R.font.lyric_lora)
+            LyricFont.SPECIAL_GOTHIC_EXPANDED_ONE -> nativeExtraBoldFont(R.font.lyric_special_gothic_expanded_one)
+            LyricFont.BBH_BARTLE -> nativeExtraBoldFont(R.font.lyric_bbh_bartle)
 
-            // Thin single-weight fonts synthesized to Bold via Android Typeface weight mapping.
-            LyricFont.LUGRASIMO -> syntheticBoldFont(R.font.lyric_lugrasimo)
-            LyricFont.KRONA_ONE -> syntheticBoldFont(R.font.lyric_krona_one)
-            LyricFont.RACING_SANS_ONE -> syntheticBoldFont(R.font.lyric_racing_sans_one)
+            // Single-weight light/script faces synthesized to 800 ExtraBold via Android Typeface weight mapping.
+            LyricFont.LUGRASIMO -> syntheticExtraBoldFont(R.font.lyric_lugrasimo)
+            LyricFont.KRONA_ONE -> syntheticExtraBoldFont(R.font.lyric_krona_one)
+            LyricFont.RACING_SANS_ONE -> syntheticExtraBoldFont(R.font.lyric_racing_sans_one)
         }
     }
 
-    private fun variableBoldFont(resId: Int): ResolvedLyricTypography = ResolvedLyricTypography(
+    private fun variableExtraBoldFont(
+        resId: Int,
+        vararg extraSettings: FontVariation.Setting
+    ): ResolvedLyricTypography = ResolvedLyricTypography(
         fontFamily = FontFamily(
             Font(
                 resId = resId,
-                weight = FontWeight.Bold,
-                variationSettings = FontVariation.Settings(FontVariation.weight(700))
+                weight = FontWeight.ExtraBold,
+                variationSettings = FontVariation.Settings(
+                    FontVariation.weight(800),
+                    *extraSettings
+                )
             )
         ),
-        activeWeight = FontWeight.Bold,
-        adjacentWeight = FontWeight.Bold
+        activeWeight = FontWeight.ExtraBold,
+        adjacentWeight = FontWeight.ExtraBold
     )
 
-    private fun nativeBoldFont(resId: Int): ResolvedLyricTypography = ResolvedLyricTypography(
-        fontFamily = FontFamily(Font(resId, FontWeight.Bold)),
-        activeWeight = FontWeight.Bold,
-        adjacentWeight = FontWeight.Bold
+    private fun nativeExtraBoldFont(resId: Int): ResolvedLyricTypography = ResolvedLyricTypography(
+        fontFamily = FontFamily(Font(resId, FontWeight.ExtraBold)),
+        activeWeight = FontWeight.ExtraBold,
+        adjacentWeight = FontWeight.ExtraBold
     )
 
-    private fun syntheticBoldFont(resId: Int): ResolvedLyricTypography = ResolvedLyricTypography(
+    private fun syntheticExtraBoldFont(resId: Int): ResolvedLyricTypography = ResolvedLyricTypography(
         fontFamily = FontFamily(Font(resId, FontWeight.Normal)),
-        activeWeight = FontWeight.Bold,
-        adjacentWeight = FontWeight.Bold
+        activeWeight = FontWeight.ExtraBold,
+        adjacentWeight = FontWeight.ExtraBold
     )
 }
