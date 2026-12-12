@@ -37,6 +37,7 @@
 
         <activity
             android:name=".presentation.aod.AodActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:excludeFromRecents="true"
             android:exported="false"
             android:label="@string/aod_activity_label"

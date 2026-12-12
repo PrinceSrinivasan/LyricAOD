@@ -1,6 +1,7 @@
 package com.lyricaod.service
 
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.os.Build
@@ -28,6 +29,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.lyricaod.di.ApplicationScope
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.AppSettings
 import com.lyricaod.domain.model.LyricsSyncState
 import com.lyricaod.domain.model.MediaPlaybackState
@@ -150,7 +152,8 @@ class AodOverlayController @Inject constructor(
         val initialPlayback = mediaStateRepository.playbackState.value
         val initialSync = lyricsSyncEngine.syncState.value
         val initialLyrics = lyricsSyncEngine.activeLyrics.value
-        val initialBrightness = overlayUiState.value.settings.aodBrightness
+        val initialSettings = overlayUiState.value.settings
+        val initialBrightness = initialSettings.aodBrightness
 
         overlayUiState.value = buildUiState(
             settings = overlayUiState.value.settings,
@@ -187,7 +190,7 @@ class AodOverlayController @Inject constructor(
             }
         }
 
-        val params = createLayoutParams(initialBrightness)
+        val params = createLayoutParams(initialBrightness, initialSettings.orientationMode)
 
         return try {
             wm.addView(composeView, params)
@@ -251,7 +254,10 @@ class AodOverlayController @Inject constructor(
                     palette = currentPalette
                 )
                 overlayUiState.value = updated
-                updateWindowBrightness(inputs.settings.aodBrightness)
+                updateWindowAppearance(
+                    brightness = inputs.settings.aodBrightness,
+                    orientationMode = inputs.settings.orientationMode
+                )
             }
         }
     }
@@ -288,21 +294,36 @@ class AodOverlayController @Inject constructor(
         overlayUiState.value = overlayUiState.value.copy(
             settings = overlayUiState.value.settings.copy(aodBrightness = nextBrightness)
         )
-        updateWindowBrightness(nextBrightness)
+        updateWindowAppearance(
+            brightness = nextBrightness,
+            orientationMode = overlayUiState.value.settings.orientationMode
+        )
         appScope.launch {
             settingsRepository.setAodBrightness(nextBrightness)
         }
     }
 
-    private fun updateWindowBrightness(brightness: Float) {
+    private fun updateWindowAppearance(
+        brightness: Float,
+        orientationMode: AodOrientationMode
+    ) {
         val clamped = brightness.coerceIn(0.01f, 1.0f)
+        val desiredOrientation = toScreenOrientation(orientationMode)
         mainHandler.post {
             val view = overlayView ?: return@post
             val params = overlayParams ?: return@post
-            if (params.screenBrightness == clamped) return@post
+            if (params.screenBrightness == clamped && params.screenOrientation == desiredOrientation) {
+                return@post
+            }
             params.screenBrightness = clamped
+            params.screenOrientation = desiredOrientation
             runCatching { windowManager?.updateViewLayout(view, params) }
         }
+    }
+
+    private fun toScreenOrientation(mode: AodOrientationMode): Int = when (mode) {
+        AodOrientationMode.VERTICAL -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        AodOrientationMode.HORIZONTAL -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
     }
 
     private fun buildUiState(
@@ -330,7 +351,10 @@ class AodOverlayController @Inject constructor(
     }
 
     @Suppress("DEPRECATION")
-    private fun createLayoutParams(brightness: Float): WindowManager.LayoutParams {
+    private fun createLayoutParams(
+        brightness: Float,
+        orientationMode: AodOrientationMode
+    ): WindowManager.LayoutParams {
         val flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
@@ -348,6 +372,7 @@ class AodOverlayController @Inject constructor(
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
             screenBrightness = brightness.coerceIn(0.01f, 1.0f)
+            screenOrientation = toScreenOrientation(orientationMode)
             gravity = Gravity.TOP or Gravity.START
             title = "LyricAodOverlay"
         }

@@ -31,7 +31,6 @@ data class LyricsDisplaySnapshot(
     val lyricsAvailable: Boolean = false,
     val isWordSynchronized: Boolean = false,
     val isLoading: Boolean = false,
-    val sourceLabel: String = "",
     val errorMessage: String? = null
 ) {
     companion object {
@@ -45,12 +44,6 @@ data class LyricsDisplaySnapshot(
             lyricsAvailable = sync.lyricsAvailable,
             isWordSynchronized = sync.isWordSynchronized,
             isLoading = sync.isLoading,
-            sourceLabel = if (sync.lyricsAvailable) {
-                val mode = if (sync.isWordSynchronized) "Word-synced" else "Line-synced"
-                "$mode • ${sync.source.displayName}"
-            } else {
-                ""
-            },
             errorMessage = sync.errorMessage
         )
     }

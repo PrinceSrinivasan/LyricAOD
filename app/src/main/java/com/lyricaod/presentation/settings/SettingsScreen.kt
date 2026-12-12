@@ -59,6 +59,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lyricaod.domain.model.AodBackgroundMode
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.AodPresentationMode
 import com.lyricaod.domain.model.LyricFont
 import com.lyricaod.presentation.theme.LyricFonts
@@ -189,6 +190,39 @@ fun SettingsScreen(
                         checked = uiState.settings.showNotificationIcons,
                         onCheckedChange = viewModel::setShowNotificationIcons
                     )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text(
+                        text = "AOD Layout Orientation",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                    )
+                    AodOrientationMode.entries.forEach { mode ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { viewModel.setOrientationMode(mode) }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = uiState.settings.orientationMode == mode,
+                                onClick = { viewModel.setOrientationMode(mode) }
+                            )
+                            Column(modifier = Modifier.padding(start = 6.dp)) {
+                                Text(
+                                    text = mode.label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = mode.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
                 }
             }
 

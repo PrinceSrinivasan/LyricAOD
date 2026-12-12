@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.lyricaod.domain.model.AodBackgroundMode
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.AodPresentationMode
 import com.lyricaod.domain.model.AppSettings
 import com.lyricaod.domain.model.LyricFont
@@ -42,6 +43,7 @@ class SettingsDataStore @Inject constructor(
         val LYRIC_FONT = stringPreferencesKey("lyric_font")
         val LYRICS_UPPERCASE = booleanPreferencesKey("lyrics_uppercase")
         val BACKGROUND_MODE = stringPreferencesKey("background_mode")
+        val ORIENTATION_MODE = stringPreferencesKey("orientation_mode")
     }
 
     val settingsFlow: Flow<AppSettings> = context.settingsDataStore.data
@@ -62,6 +64,9 @@ class SettingsDataStore @Inject constructor(
             val bgModeName = prefs[Keys.BACKGROUND_MODE]
             val backgroundMode = AodBackgroundMode.entries.firstOrNull { it.name == bgModeName }
                 ?: AodBackgroundMode.STATIC_GRADIENT
+            val orientationName = prefs[Keys.ORIENTATION_MODE]
+            val orientationMode = AodOrientationMode.entries.firstOrNull { it.name == orientationName }
+                ?: AodOrientationMode.VERTICAL
 
             AppSettings(
                 isMasterEnabled = prefs[Keys.MASTER_ENABLED] ?: false,
@@ -76,7 +81,8 @@ class SettingsDataStore @Inject constructor(
                 presentationMode = presentationMode,
                 lyricFont = lyricFont,
                 lyricsUppercase = prefs[Keys.LYRICS_UPPERCASE] ?: false,
-                backgroundMode = backgroundMode
+                backgroundMode = backgroundMode,
+                orientationMode = orientationMode
             )
         }
 
@@ -132,5 +138,9 @@ class SettingsDataStore @Inject constructor(
 
     suspend fun setBackgroundMode(mode: AodBackgroundMode) {
         context.settingsDataStore.edit { it[Keys.BACKGROUND_MODE] = mode.name }
+    }
+
+    suspend fun setOrientationMode(mode: AodOrientationMode) {
+        context.settingsDataStore.edit { it[Keys.ORIENTATION_MODE] = mode.name }
     }
 }

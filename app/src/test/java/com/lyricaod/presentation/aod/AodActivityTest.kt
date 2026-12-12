@@ -3,8 +3,10 @@ package com.lyricaod.presentation.aod
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.view.WindowManager
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,6 +59,20 @@ class AodActivityTest {
         context.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT))
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
         assertTrue(activity.isFinishing)
+
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun `default vertical orientation mode requests portrait orientation on AodActivity`() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val intent = AodActivity.createIntent(context, previewMode = true, lockScreenMode = false)
+
+        val controller = Robolectric.buildActivity(AodActivity::class.java, intent)
+        val activity = controller.create().start().resume().get()
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, activity.requestedOrientation)
 
         controller.pause().stop().destroy()
     }

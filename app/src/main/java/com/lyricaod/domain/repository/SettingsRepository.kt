@@ -1,6 +1,7 @@
 package com.lyricaod.domain.repository
 
 import com.lyricaod.domain.model.AodBackgroundMode
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.AodPresentationMode
 import com.lyricaod.domain.model.AppSettings
 import com.lyricaod.domain.model.LyricFont
@@ -22,4 +23,5 @@ interface SettingsRepository {
     suspend fun setLyricFont(font: LyricFont)
     suspend fun setLyricsUppercase(uppercase: Boolean)
     suspend fun setBackgroundMode(mode: AodBackgroundMode)
+    suspend fun setOrientationMode(mode: AodOrientationMode)
 }

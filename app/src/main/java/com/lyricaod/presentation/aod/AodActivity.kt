@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -20,9 +22,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.presentation.theme.LyricAodTheme
 import com.lyricaod.service.AodPresentationCoordinator
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -53,11 +58,22 @@ class AodActivity : ComponentActivity() {
 
         applyLaunchExtras(intent)
         registerUnlockReceiverIfNeeded()
+        applyOrientation(viewModel.uiState.value.settings.orientationMode)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.closeEvents.collect {
-                    finish()
+                launch {
+                    viewModel.closeEvents.collect {
+                        finish()
+                    }
+                }
+                launch {
+                    viewModel.uiState
+                        .map { it.settings.orientationMode }
+                        .distinctUntilChanged()
+                        .collect { mode ->
+                            applyOrientation(mode)
+                        }
                 }
             }
         }
@@ -116,6 +132,11 @@ class AodActivity : ComponentActivity() {
         }
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        hideSystemBars()
+    }
+
     override fun onDestroy() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         unregisterUnlockReceiver()
@@ -164,6 +185,17 @@ class AodActivity : ComponentActivity() {
         if (attributes.screenBrightness != clamped) {
             attributes.screenBrightness = clamped
             window.attributes = attributes
+        }
+    }
+
+    private fun applyOrientation(mode: AodOrientationMode) {
+        val desiredOrientation = when (mode) {
+            AodOrientationMode.VERTICAL -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            AodOrientationMode.HORIZONTAL -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+        if (requestedOrientation != desiredOrientation) {
+            requestedOrientation = desiredOrientation
+            hideSystemBars()
         }
     }
 

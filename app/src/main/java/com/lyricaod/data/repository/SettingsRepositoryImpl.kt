@@ -2,6 +2,7 @@ package com.lyricaod.data.repository
 
 import com.lyricaod.data.local.SettingsDataStore
 import com.lyricaod.domain.model.AodBackgroundMode
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.AodPresentationMode
 import com.lyricaod.domain.model.AppSettings
 import com.lyricaod.domain.model.LyricFont
@@ -67,5 +68,9 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setBackgroundMode(mode: AodBackgroundMode) {
         settingsDataStore.setBackgroundMode(mode)
+    }
+
+    override suspend fun setOrientationMode(mode: AodOrientationMode) {
+        settingsDataStore.setOrientationMode(mode)
     }
 }

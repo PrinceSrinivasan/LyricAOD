@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lyricaod.data.repository.MediaStateRepositoryImpl
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.ConnectionStatus
 import com.lyricaod.domain.repository.MediaStateRepository
 import com.lyricaod.domain.repository.SettingsRepository
@@ -118,6 +119,12 @@ class DashboardViewModel @Inject constructor(
     fun setMasterEnabled(enabled: Boolean) {
         viewModelScope.launch {
             settingsRepository.setMasterEnabled(enabled)
+        }
+    }
+
+    fun setOrientationMode(mode: AodOrientationMode) {
+        viewModelScope.launch {
+            settingsRepository.setOrientationMode(mode)
         }
     }
 

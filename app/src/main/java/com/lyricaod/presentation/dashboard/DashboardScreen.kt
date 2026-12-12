@@ -24,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayCircleOutline
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.StayCurrentLandscape
+import androidx.compose.material.icons.rounded.StayCurrentPortrait
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -48,8 +50,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +64,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lyricaod.R
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.ServiceStatusLevel
 import com.lyricaod.presentation.components.PermissionCard
 import com.lyricaod.presentation.components.PlaybackCard
@@ -157,6 +162,13 @@ fun DashboardScreen(
                     presentationModeLabel = uiState.settings.presentationMode.label,
                     outcomeSummary = uiState.presentationOutcome.summary,
                     onToggle = viewModel::setMasterEnabled
+                )
+            }
+
+            item {
+                OrientationModeCard(
+                    selectedMode = uiState.settings.orientationMode,
+                    onSelectMode = viewModel::setOrientationMode
                 )
             }
 
@@ -386,6 +398,107 @@ private fun MasterToggleCard(
                     checkedThumbColor = Color.Black,
                     checkedTrackColor = Color(0xFF1DB954)
                 )
+            )
+        }
+    }
+}
+
+@Composable
+private fun OrientationModeCard(
+    selectedMode: AodOrientationMode,
+    onSelectMode: (AodOrientationMode) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "AOD Layout Orientation",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Choose Vertical or Horizontal (landscape) screen mode",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OrientationOptionChip(
+                    label = AodOrientationMode.VERTICAL.label,
+                    icon = Icons.Rounded.StayCurrentPortrait,
+                    selected = selectedMode == AodOrientationMode.VERTICAL,
+                    onClick = { onSelectMode(AodOrientationMode.VERTICAL) },
+                    modifier = Modifier.weight(1f)
+                )
+                OrientationOptionChip(
+                    label = AodOrientationMode.HORIZONTAL.label,
+                    icon = Icons.Rounded.StayCurrentLandscape,
+                    selected = selectedMode == AodOrientationMode.HORIZONTAL,
+                    onClick = { onSelectMode(AodOrientationMode.HORIZONTAL) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OrientationOptionChip(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val activeGreen = Color(0xFF1DB954)
+    Surface(
+        modifier = modifier.clip(RoundedCornerShape(12.dp)),
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) {
+            activeGreen.copy(alpha = 0.14f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        },
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (selected) {
+                activeGreen.copy(alpha = 0.72f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            }
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) activeGreen else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

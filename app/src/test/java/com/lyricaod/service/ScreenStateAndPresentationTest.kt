@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.lyricaod.domain.model.AodBackgroundMode
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.AodPresentationMode
 import com.lyricaod.domain.model.AppSettings
 import com.lyricaod.domain.model.LyricFont
@@ -152,6 +153,7 @@ class ScreenStateAndPresentationTest {
         override suspend fun setLyricFont(font: LyricFont) = Unit
         override suspend fun setLyricsUppercase(uppercase: Boolean) = Unit
         override suspend fun setBackgroundMode(mode: AodBackgroundMode) = Unit
+        override suspend fun setOrientationMode(mode: AodOrientationMode) = Unit
     }
 
     private class FakeMediaRepository : MediaStateRepository {

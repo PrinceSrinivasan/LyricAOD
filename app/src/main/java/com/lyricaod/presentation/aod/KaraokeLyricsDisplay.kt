@@ -237,11 +237,23 @@ private fun ScrollingLyricsViewport(
         lastScrolledIndex = targetIndex
     }
 
+    val density = LocalDensity.current
+    val bottomPaddingDp = with(density) {
+        if (viewportHeightPx > 0) {
+            (viewportHeightPx.toDp() * 0.42f).coerceIn(100.dp, 180.dp)
+        } else {
+            160.dp
+        }
+    }
+    val topPaddingDp = with(density) {
+        if (viewportHeightPx > 0 && viewportHeightPx.toDp() < 420.dp) 36.dp else 64.dp
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
             userScrollEnabled = false,
-            contentPadding = PaddingValues(top = 64.dp, bottom = 180.dp),
+            contentPadding = PaddingValues(top = topPaddingDp, bottom = bottomPaddingDp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .weight(1f)
@@ -337,17 +349,6 @@ private fun ScrollingLyricsViewport(
                     )
                 }
             }
-        }
-
-        if (snapshot.sourceLabel.isNotBlank()) {
-            Text(
-                text = snapshot.sourceLabel,
-                color = Color.White.copy(alpha = 0.34f),
-                fontSize = 11.sp,
-                fontFamily = LyricFonts.GoogleSansFontFamily,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
-            )
         }
     }
 }

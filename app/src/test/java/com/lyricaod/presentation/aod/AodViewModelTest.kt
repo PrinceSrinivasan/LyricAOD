@@ -4,6 +4,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.test.core.app.ApplicationProvider
 import com.lyricaod.presentation.theme.LyricFonts
 import com.lyricaod.domain.model.AodBackgroundMode
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.AodPresentationMode
 import com.lyricaod.domain.model.AppSettings
 import com.lyricaod.domain.model.LyricFont
@@ -161,6 +162,8 @@ class AodViewModelTest {
         assertFalse(defaults.lyricsUppercase)
         assertEquals(AodBackgroundMode.STATIC_GRADIENT, defaults.backgroundMode)
         assertEquals(3, AodBackgroundMode.entries.size)
+        assertEquals(AodOrientationMode.VERTICAL, defaults.orientationMode)
+        assertEquals(2, AodOrientationMode.entries.size)
         assertTrue(LyricFont.ARCHIVO_BLACK in LyricFont.entries)
         assertTrue(LyricFont.CAPRASIMO in LyricFont.entries)
         assertTrue(LyricFont.BODONI_MODA in LyricFont.entries)
@@ -209,6 +212,29 @@ class AodViewModelTest {
         job.cancel()
     }
 
+    @Test
+    fun `aod uiState updates orientationMode dynamically when settings change`() = runTest(testDispatcher) {
+        val settingsRepo = FakeSettingsRepo(AppSettings(orientationMode = AodOrientationMode.VERTICAL))
+        val mediaRepo = FakeMediaRepo()
+        val syncEngine = LyricsSyncEngine(
+            mediaStateRepository = mediaRepo,
+            lyricsRepository = EmptyLyricsRepo(),
+            networkMonitor = NetworkMonitor(ApplicationProvider.getApplicationContext()),
+            appScope = appScope
+        )
+        val vm = AodViewModel(settingsRepo, mediaRepo, syncEngine)
+        val job = launch { vm.uiState.collect {} }
+        runCurrent()
+
+        assertEquals(AodOrientationMode.VERTICAL, vm.uiState.value.settings.orientationMode)
+
+        settingsRepo.setOrientationMode(AodOrientationMode.HORIZONTAL)
+        runCurrent()
+        assertEquals(AodOrientationMode.HORIZONTAL, vm.uiState.value.settings.orientationMode)
+
+        job.cancel()
+    }
+
     private class FakeSettingsRepo(initial: AppSettings) : SettingsRepository {
         val flow = MutableStateFlow(initial)
         override val settingsFlow: Flow<AppSettings> = flow
@@ -232,6 +258,9 @@ class AodViewModelTest {
         }
         override suspend fun setBackgroundMode(mode: AodBackgroundMode) {
             flow.value = flow.value.copy(backgroundMode = mode)
+        }
+        override suspend fun setOrientationMode(mode: AodOrientationMode) {
+            flow.value = flow.value.copy(orientationMode = mode)
         }
     }
 

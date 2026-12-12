@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lyricaod.data.repository.MediaStateRepositoryImpl
 import com.lyricaod.domain.model.AodBackgroundMode
+import com.lyricaod.domain.model.AodOrientationMode
 import com.lyricaod.domain.model.AodPresentationMode
 import com.lyricaod.domain.model.LyricFont
 import com.lyricaod.domain.repository.LyricsRepository
@@ -103,6 +104,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setBackgroundMode(mode: AodBackgroundMode) {
         viewModelScope.launch { settingsRepository.setBackgroundMode(mode) }
+    }
+
+    fun setOrientationMode(mode: AodOrientationMode) {
+        viewModelScope.launch { settingsRepository.setOrientationMode(mode) }
     }
 
     fun clearLyricsCache() {

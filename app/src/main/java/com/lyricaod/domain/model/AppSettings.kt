@@ -30,6 +30,17 @@ enum class AodBackgroundMode(val label: String, val description: String) {
     )
 }
 
+enum class AodOrientationMode(val label: String, val description: String) {
+    VERTICAL(
+        label = "Vertical",
+        description = "Portrait layout with top header, centered lyrics, and bottom controls."
+    ),
+    HORIZONTAL(
+        label = "Horizontal",
+        description = "Landscape split with clock, cover, player, and brightness on the left and lyrics on the right."
+    )
+}
+
 data class AppSettings(
     val isMasterEnabled: Boolean = false,
     val use24HourClock: Boolean = true,
@@ -43,5 +54,6 @@ data class AppSettings(
     val presentationMode: AodPresentationMode = AodPresentationMode.SMART_LOCK_SCREEN,
     val lyricFont: LyricFont = LyricFont.INTER_MEDIUM,
     val lyricsUppercase: Boolean = false,
-    val backgroundMode: AodBackgroundMode = AodBackgroundMode.STATIC_GRADIENT
+    val backgroundMode: AodBackgroundMode = AodBackgroundMode.STATIC_GRADIENT,
+    val orientationMode: AodOrientationMode = AodOrientationMode.VERTICAL
 )
